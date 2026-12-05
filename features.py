@@ -203,7 +203,9 @@ def _interaction_counts(events, texts, cutoff):
 def build_snapshot(data: dict, cutoff: float, *, embedding_dim: int = 32, encoder=None,
                    decay: float = 0.5, scale_hours: float = 24.0,
                    activity_fallback: str = "observed_rate") -> Snapshot:
-    """Construct algorithms 1–2 inputs. Times, including profile as_of, are hours.
+    """Build user, text and discussion features using observations before the cutoff.
+
+    Timestamps, including profile as_of values, are expressed in hours.
 
     Events require id/user/thread/time/kind/has_text. Additional thread membership, if
     observed at the event time, can be supplied as a list in event['threads'].

@@ -16,7 +16,7 @@ def load_dataset(path):
 
 
 def load_labels(path, events, *, allow_empty=False):
-    """Read human-coded expressed stances for one platform's local event IDs."""
+    """Read stance labels keyed by the dataset's local event IDs."""
     by_id = {event["id"]: event for event in events}
     labels = {}
     with Path(path).open(encoding="utf-8-sig", newline="") as stream:
@@ -52,8 +52,8 @@ def window_targets(events, labels, hours):
 def observed_references(events):
     """Yield (child, kind, parent) triples resolved within an already filtered history.
 
-    A Twitter event can both reply to and quote a post. The converter preserves
-    these individual relations in references; parent alone is its first reference.
+    An event can both reply to and quote a post. The references field records
+    the individual links. The optional parent field records the first link.
     Legacy records with only parent remain usable.
     """
     history = {event["id"]: event for event in events}
@@ -100,7 +100,7 @@ def paired_metrics(starts, values, targets):
 
 
 def scenario_metrics(consensus_runs, opinions_runs, entry=0, reference=1.0, alpha=0.1):
-    """Equations 9–10 on aligned simulated runs; undefined denominators yield None.
+    """Compute convergence metrics from aligned simulated trajectories.
 
     For mu we estimate V_t across independent runs at each t and use the
     trapezoidal mean of exp(-alpha * gap) over the integer simulation grid.

@@ -1,4 +1,4 @@
-"""Run MOIGuide on an anonymized platform prefix and simulate subsequent offline rounds."""
+"""Build a hypergraph from an anonymized event history and simulate opinion updates."""
 import argparse
 from dataclasses import asdict
 import json
@@ -13,7 +13,7 @@ from simulation import SimulationConfig, make_neural_readout, observed_adjacency
 from train import Forecaster, series_time_reference, text_inputs
 
 
-DEFAULT_DATA = Path(__file__).resolve().parent / "data" / "demo" / "weibo.json"
+DEFAULT_DATA = Path(__file__).resolve().parent / "data" / "data1.json"
 
 
 def checkpoint_chronology(data, weights, cutoff):

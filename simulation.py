@@ -1,8 +1,6 @@
-"""Offline opinion and relation dynamics (manuscript Algorithms 3 and 4).
+"""Offline opinion and relation dynamics.
 
-Every trajectory after t=0 is simulated. No account identification or online
-actions are performed. The untrained group-mean diagnostic and the trained
-neural readout are deliberately named separately in result metadata.
+Each round updates user stances, social ties and the consensus readout.
 """
 
 from dataclasses import dataclass
@@ -226,7 +224,7 @@ def run_simulation(config, *, initial_stances=None, stance_source=None,
                     if c.bot_interaction and c.bot_stance - group_means[g] >= c.theta:
                         triggered[t, i] += 1
             dx += triggered[t] * (c.bot_stance - x[t])
-        # The manuscript sums all qualifying contacts. No clipping or averaging.
+        # Each qualifying contact contributes its full increment to the next stance.
         x[t + 1] = x[t] + dx
         if c.update_relations and c.gamma and c.delta:
             close = np.abs(x[t + 1, :, None] - x[t + 1, None, :]) < c.delta
@@ -241,7 +239,7 @@ def run_simulation(config, *, initial_stances=None, stance_source=None,
         "openness_source": "supplied" if openness is not None else "seeded_truncated_normal",
         "activity_source": "supplied_event_times" if events is not None else "baseline_only",
         "contact_context": "uniform among the selected user's memberships",
-        "opinion_bounds": "unclipped additive manuscript equation",
+        "opinion_bounds": "unclipped additive update",
         "readout": getattr(readout, "readout_name", "caller_supplied") if readout is not None
                    else "untrained_equal_discussion_mean_of_user_stances",
         "seed": int(c.seed),
@@ -308,7 +306,7 @@ def _gram_propagation(incidence, features):
 
 def neural_step(model, state, adjacency, propagation_weights, *,
                 new_text_embeddings=None, updated_user_embeddings=None, activation=None):
-    """Algorithm 4 relational propagation and equal-discussion neural readout.
+    """Propagate user, text and discussion representations for one round.
 
     Inputs and output (new_state, consensus) retain PyTorch gradients. Supply
     the already updated N by N adjacency and three trainable d by d matrices
@@ -316,7 +314,7 @@ def neural_step(model, state, adjacency, propagation_weights, *,
     New text rows, if expressly supplied, get cosine user associations and
     single-best cosine group assignment. At a forecast origin do not pass
     future observed texts. With fixed text blocks the newly updated user
-    adjacency enters the user stream only, as in the printed equation.
+    adjacency enters the user stream only.
     """
     import torch
     from torch.nn import functional as F
@@ -362,8 +360,7 @@ def make_neural_readout(model, snapshot, *, propagation_weights=None, new_texts=
     new_texts(t) may return freshly available text embeddings for step t (t>=1).
     user_embedding_update(t, opinions, prev_users) optionally supplies aligned
     user embeddings for the new-text cosine rule if an external observation
-    model maps scalar stances to embeddings. The manuscript does not specify
-    such a mapping. Omitting propagation weights selects explicitly untrained
+    model maps scalar stances to embeddings. Omitting propagation weights selects untrained
     identity matrices. Set model.eval() for inference before calling.
     """
     import torch

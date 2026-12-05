@@ -50,7 +50,7 @@ def rescore(run, reviews):
     eligible = {w.start: w.target for w in samples if w.target is not None}
     original = {w["start"]: w["target"] for w in protocol["eligible_windows"]["test"]}
     overlap = [s for s in eligible if s in original]
-    result = {"platform": platform, "reference": "independent AI reading of held-out expressions",
+    result = {"platform": platform, "reference": "supplied held-out stance reviews",
               "selection_supported_in_original_fit": protocol["selection_supported"],
               "selected": spec, "reviewed_expressions": len(reviews), "scored_expressions": len(labels),
               "eligible_windows": [vars(w) for w in samples if w.target is not None],
@@ -82,14 +82,17 @@ def rescore(run, reviews):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--table3", type=Path, default=Path("results/table3.json"))
-    p.add_argument("--reviews", type=Path, default=Path("results/heldout_readings.csv"))
-    p.add_argument("--out", type=Path, default=Path("results/heldout_sensitivity.json"))
+    p.add_argument("--forecast", "--table3", type=Path, required=True,
+                   help="Group-window forecast JSON from one dataset or a bundle keyed by dataset under 'runs'.")
+    p.add_argument("--reviews", type=Path, required=True,
+                   help="CSV with event_id, review and an optional platform column.")
+    p.add_argument("--out", type=Path, required=True, help="Destination for the rescored forecasts.")
     args = p.parse_args()
-    runs = json.loads(args.table3.read_text(encoding="utf-8"))["runs"]
-    result = {"reference": "Blinded AI reading of each held-out expression and its available parent.",
+    forecasts = json.loads(args.forecast.read_text(encoding="utf-8"))
+    runs = forecasts["runs"] if "runs" in forecasts else {forecasts["platform"]: forecasts}
+    result = {"reference": "Supplied held-out stance reviews.",
               "input_sha256": {k: hashlib.sha256(getattr(args, k).read_bytes()).hexdigest()
-                               for k in ("table3", "reviews")},
+                               for k in ("forecast", "reviews")},
               "runs": {p: rescore(run, read_reviews(args.reviews, p)) for p, run in runs.items()}}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
