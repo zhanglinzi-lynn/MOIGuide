@@ -1,4 +1,4 @@
-"""Trainable edge–node interchange and equal-discussion consensus readout (sections 3.2–3.3)."""
+"""Trainable edge–node interchange and equal-discussion consensus readout."""
 
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ def _group_sums(incidence, values):
 
 
 class MOIGuide(nn.Module):
-    """The manuscript's three convolution views and scalar community consensus.
+    """Estimate consensus from the user, text and discussion views.
 
     The user-only ablation retains the author–thread incidence necessary for
     comparison. It conveys only profile features through the member view; no
@@ -144,7 +144,7 @@ class MOIGuide(nn.Module):
             j_m = torch.cat((torch.sparse.mm(f, text_prev), text_prev))
             j_g = (torch.sparse.mm(bu_t, member[:n]) + torch.sparse.mm(bp_t, member[n:])
                    + group_prev + torch.sparse.mm(bp_t, text_prev))
-            # All three products use the preceding layer, as specified in algorithm 2.
+            # Compute all three messages from the preceding layer before updating any view.
             text = torch.relu(w_t(torch.sparse.mm(s_t, text)))
             member = torch.relu(w_m(torch.sparse.mm(q, torch.sparse.mm(q_transpose, j_m))))
             g = torch.relu(w_g(torch.sparse.mm(s_g, j_g)))
@@ -152,7 +152,7 @@ class MOIGuide(nn.Module):
 
     def readout(self, group_embeddings: Tensor, text_embeddings: Tensor,
                 text_memberships: Tensor) -> Tensor:
-        """Eq. (3): within-discussion text mean × group vector, then equal-weight mean/MLP."""
+        """Combine mean text and group vectors within each discussion, then average across discussions."""
         if (group_embeddings.ndim != 2 or text_embeddings.ndim != 2
                 or group_embeddings.shape[1] != self.hidden_dim
                 or text_embeddings.shape[1] != self.hidden_dim

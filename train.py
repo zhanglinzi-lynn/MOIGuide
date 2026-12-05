@@ -22,7 +22,7 @@ def series_time_reference(data, end):
         method = "declared_series_and_origin"
         values = [data["platform"], data["series_id"], data["time_origin"]]
     else:
-        # Converted datasets have platform-local IDs and an implicit origin. Match the
+        # Datasets can have local IDs and an implicit time origin. Match the
         # actual event history through selection; later appends do not change its identity.
         method = "event_history_to_validation_end"
         ordered = sorted((e for e in data["events"] if e["time"] < end),
@@ -78,7 +78,7 @@ def text_inputs(data, bert_dir):
         return int(data.get("embedding_dim", 32)), source, None, None
     if source not in (None, "local_text") or any(e.get("embedding") is not None for e in expressed):
         raise ValueError("--bert-dir requires raw text, not precomputed or toy embeddings. "
-                         "Use the private JSON exported with prepare_data.py --local-text.")
+                         "Provide the original text in each expressive event and omit its embedding.")
     if any(not isinstance(e.get("text"), str) or not e["text"].strip() for e in expressed):
         raise ValueError("--bert-dir requires nonempty text for each event with has_text=true.")
     if not Path(bert_dir).is_dir():
@@ -150,7 +150,7 @@ def run(args):
         data, labels = synthetic_series()
     else:
         if not args.labels:
-            raise ValueError("Supply --labels with human-coded event_id,stance values.")
+            raise ValueError("Supply --labels with event_id,stance values for the training data.")
         data = load_dataset(args.data)
         labels = load_labels(args.labels, data["events"])
     if args.epochs < 1 or args.hidden < 1 or args.layers < 1 or not math.isfinite(args.lr) or args.lr <= 0:
@@ -219,7 +219,7 @@ def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--data", type=Path, help="MOIGuide platform JSON")
+    source.add_argument("--data", type=Path, help="MOIGuide dataset JSON")
     source.add_argument("--toy", action="store_true", help="Run an explicitly synthetic labelled example")
     parser.add_argument("--labels", type=Path, help="CSV with event_id,stance columns")
     parser.add_argument("--bert-dir", type=Path, help="Local BERT model/tokenizer directory for private text input")

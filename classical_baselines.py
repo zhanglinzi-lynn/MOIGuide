@@ -3,8 +3,7 @@
 Sources: Dandekar et al. (2013), doi:10.1073/pnas.1217220110; Baumann et al.
 (2020), doi:10.1103/PhysRevLett.124.048301; Neuhäuser et al. (2020),
 doi:10.1103/PhysRevE.101.032310. The observation model and time discretization
-below are benchmark choices. The original studies do not provide fitted weights
-or evaluated predictions for the five MOIGuide series.
+below are benchmark choices.
 """
 from collections import defaultdict
 
@@ -25,8 +24,8 @@ CLASSICAL_GRIDS = {
 def _biased_assimilation(x, interactions, bias=1.0):
     """Dandekar's synchronous update on observed undirected contact counts.
 
-    Self-weight is one. Input and output use the paper's benchmark stance scale
-    [-1, 1]; the dynamics itself operates on [0, 1].
+    Self-weight is one. Inputs and outputs use the stance scale [-1, 1].
+    The update operates on [0, 1].
     """
     if not np.isfinite(bias) or bias < 0:
         raise ValueError("bias must be finite and nonnegative")

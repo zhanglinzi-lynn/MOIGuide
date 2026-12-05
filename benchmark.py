@@ -1,4 +1,4 @@
-"""Run the Table 3 models at identical historical origins and retain auditable predictions."""
+"""Compare one-window consensus forecasts from the same historical origins."""
 import argparse
 import csv
 import hashlib

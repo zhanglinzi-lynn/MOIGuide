@@ -14,15 +14,15 @@ from simulation import SimulationConfig, observed_adjacency, run_simulation
 from train import run as train_forecaster
 
 
-DEMO = Path(__file__).resolve().parent / "data" / "demo"
+DATA = Path(__file__).resolve().parent / "data"
 
 
-class PlatformDataTests(unittest.TestCase):
-    def test_all_platform_files_have_aligned_discussions_authors_and_texts(self):
-        for platform in ("weibo", "rednote", "twitter"):
-            with self.subTest(platform=platform):
-                data = load_dataset(DEMO / f"{platform}.json")
-                self.assertEqual(data["platform"], platform)
+class DatasetTests(unittest.TestCase):
+    def test_input_files_have_aligned_discussions_authors_and_texts(self):
+        for dataset in ("data1", "data2", "data3"):
+            with self.subTest(dataset=dataset):
+                data = load_dataset(DATA / f"{dataset}.json")
+                self.assertEqual(data["platform"], dataset)
                 events = data["events"]
                 ids = {e["id"] for e in events}
                 self.assertEqual(len(ids), len(events))
@@ -106,7 +106,7 @@ class SimulationTests(unittest.TestCase):
     def test_three_person_example_and_paired_ablations(self):
         config = SimulationConfig(n_users=3, steps=1, R=1, L=1, theta=.20,
                                   strategy="degree", gamma=.20, delta=.15)
-        initial = dict(initial_stances=[.6, .2, .4], stance_source="manuscript example",
+        initial = dict(initial_stances=[.6, .2, .4], stance_source="synthetic test fixture",
                        adjacency=[[0, 1, 1], [1, 0, 0], [1, 0, 0]],
                        memberships=[[1], [1], [1]], openness=[.5, .5, .5])
         full = run_simulation(config, **initial)

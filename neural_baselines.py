@@ -1,4 +1,4 @@
-"""SINN and UniGO on the paper's rolling, one-window consensus task.
+"""SINN and UniGO for rolling, one-window consensus forecasts.
 
 SINN uses the no-profile, low-rank DeGroot branch described by Okawa and
 Iwata: https://github.com/mayaokawa/opinion_dynamics/tree/32441421a9a012acc64b206f73a2b6525580e3ce

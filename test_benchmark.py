@@ -1,4 +1,4 @@
-"""Regression checks for the common Table 3 protocol."""
+"""Regression checks for the rolling forecast protocol."""
 import unittest
 
 from benchmark import paired_metrics, split_windows
