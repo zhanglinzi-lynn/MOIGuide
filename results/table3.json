@@ -1,0 +1,1450 @@
+{
+  "schema_version": 1,
+  "target": "next complete 6-hour window, equal mean across discussions with retained expressions",
+  "reference": "automatic issue-specific NLI stance labels",
+  "source": {
+    "event": "ICLR 2026 reviewer identity disclosure",
+    "repository": "https://github.com/CarrieLLx/MIDSim",
+    "revision": "4e8ba215c3793d8466ee92c485b19a64f8adb679"
+  },
+  "environment": {
+    "python": "3.13.9",
+    "architecture": "arm64",
+    "inference_backend": "MPS",
+    "forecast_backend": "CPU",
+    "package_versions": {
+      "numpy": "2.5.5",
+      "torch": "2.15.0",
+      "networkx": "3.7",
+      "transformers": "4.57.6",
+      "tokenizers": "0.22.2",
+      "sentencepiece": "0.2.3",
+      "huggingface-hub": "0.36.2",
+      "safetensors": "0.8.0"
+    }
+  },
+  "forecast_text_features": {
+    "model": "google-bert/bert-base-multilingual-cased",
+    "revision": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8",
+    "dimension": 768,
+    "pool": "attention-mask weighted last-layer mean",
+    "max_tokens": 128,
+    "floats_decimal_places": 7
+  },
+  "stance_audit": {
+    "path": "stance_audit.csv",
+    "sha256": "f7f2156e423a60ed17d7add8bc5585a63dcd3b31325853a3c8cb7ea545ed1eec",
+    "rows": 2411
+  },
+  "label_protocol_by_platform": {
+    "weibo": {
+      "platform": "weibo",
+      "source": "automatic_nli",
+      "model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+      "revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+      "proposition": {
+        "zh": "此次身份泄露损害了本轮评审的公正性。",
+        "en": "This identity leak harmed the fairness of this review round."
+      },
+      "hypotheses": {
+        "zh": [
+          "此次身份泄露损害了本轮评审的公正性。",
+          "此次身份泄露没有损害本轮评审的公正性。",
+          "对于此次身份泄露是否损害本轮评审的公正性，发言者明确表示尚无定论。"
+        ],
+        "en": [
+          "This identity leak harmed the fairness of this review round.",
+          "This identity leak did not harm the fairness of this review round.",
+          "The writer explicitly reserves judgment on whether this identity leak harmed the fairness of this review round."
+        ]
+      },
+      "threshold": 0.4,
+      "margin": 0.08,
+      "max_tokens": 192,
+      "status_counts": {
+        "retained": 4,
+        "low_entailment": 74,
+        "no_new_text": 58
+      },
+      "stance_counts": {
+        "0": 1,
+        "1": 3
+      }
+    },
+    "rednote": {
+      "platform": "rednote",
+      "source": "automatic_nli",
+      "model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+      "revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+      "proposition": {
+        "zh": "此次身份泄露损害了本轮评审的公正性。",
+        "en": "This identity leak harmed the fairness of this review round."
+      },
+      "hypotheses": {
+        "zh": [
+          "此次身份泄露损害了本轮评审的公正性。",
+          "此次身份泄露没有损害本轮评审的公正性。",
+          "对于此次身份泄露是否损害本轮评审的公正性，发言者明确表示尚无定论。"
+        ],
+        "en": [
+          "This identity leak harmed the fairness of this review round.",
+          "This identity leak did not harm the fairness of this review round.",
+          "The writer explicitly reserves judgment on whether this identity leak harmed the fairness of this review round."
+        ]
+      },
+      "threshold": 0.4,
+      "margin": 0.08,
+      "max_tokens": 192,
+      "status_counts": {
+        "low_entailment": 1080,
+        "no_new_text": 193,
+        "retained": 48,
+        "no_lexical_content": 28,
+        "ambiguous": 1
+      },
+      "stance_counts": {
+        "0": 42,
+        "-1": 2,
+        "1": 4
+      }
+    },
+    "twitter": {
+      "platform": "twitter",
+      "source": "automatic_nli",
+      "model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+      "revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+      "proposition": {
+        "zh": "此次身份泄露损害了本轮评审的公正性。",
+        "en": "This identity leak harmed the fairness of this review round."
+      },
+      "hypotheses": {
+        "zh": [
+          "此次身份泄露损害了本轮评审的公正性。",
+          "此次身份泄露没有损害本轮评审的公正性。",
+          "对于此次身份泄露是否损害本轮评审的公正性，发言者明确表示尚无定论。"
+        ],
+        "en": [
+          "This identity leak harmed the fairness of this review round.",
+          "This identity leak did not harm the fairness of this review round.",
+          "The writer explicitly reserves judgment on whether this identity leak harmed the fairness of this review round."
+        ]
+      },
+      "threshold": 0.4,
+      "margin": 0.08,
+      "max_tokens": 192,
+      "status_counts": {
+        "low_entailment": 873,
+        "no_new_text": 22,
+        "no_lexical_content": 21,
+        "retained": 9
+      },
+      "stance_counts": {
+        "1": 8,
+        "-1": 1
+      }
+    }
+  },
+  "contact_audit_by_platform": {
+    "weibo": {
+      "dated_event_authors": 128,
+      "profile_accounts": 129,
+      "accounts_with_screening_cue": 1,
+      "candidate_authors": 1,
+      "candidate_nonauthors": 0,
+      "profiles_first_seen_after_last_event": 129,
+      "profiles_without_observation_time": 0,
+      "platform_flag_field_present": false,
+      "profile_self_declarations": 0,
+      "dated_authored_self_declarations": 0,
+      "authors_with_three_dated_repetitions": 0,
+      "timestamped_platform_flagged_authors": 0,
+      "inferred_or_platform_flagged_authors": 0,
+      "usable_contacts": 0,
+      "candidate_contacts_without_stance": 0,
+      "usable_platform_confirmed": 0,
+      "usable_automatically_inferred": 0
+    },
+    "rednote": {
+      "dated_event_authors": 1046,
+      "profile_accounts": 1476,
+      "accounts_with_screening_cue": 7,
+      "candidate_authors": 5,
+      "candidate_nonauthors": 2,
+      "profiles_first_seen_after_last_event": 1476,
+      "profiles_without_observation_time": 0,
+      "platform_flag_field_present": false,
+      "profile_self_declarations": 0,
+      "dated_authored_self_declarations": 0,
+      "authors_with_three_dated_repetitions": 0,
+      "timestamped_platform_flagged_authors": 0,
+      "inferred_or_platform_flagged_authors": 0,
+      "usable_contacts": 0,
+      "candidate_contacts_without_stance": 0,
+      "usable_platform_confirmed": 0,
+      "usable_automatically_inferred": 0
+    },
+    "twitter": {
+      "dated_event_authors": 531,
+      "profile_accounts": 1054,
+      "accounts_with_screening_cue": 15,
+      "candidate_authors": 8,
+      "candidate_nonauthors": 7,
+      "profiles_first_seen_after_last_event": 0,
+      "profiles_without_observation_time": 1054,
+      "platform_flag_field_present": false,
+      "profile_self_declarations": 0,
+      "dated_authored_self_declarations": 0,
+      "authors_with_three_dated_repetitions": 0,
+      "timestamped_platform_flagged_authors": 0,
+      "inferred_or_platform_flagged_authors": 0,
+      "usable_contacts": 0,
+      "candidate_contacts_without_stance": 0,
+      "usable_platform_confirmed": 0,
+      "usable_automatically_inferred": 0
+    }
+  },
+  "excluded_datasets": [
+    "Kpop tour rumor",
+    "campus power bank restrictions"
+  ],
+  "runs": {
+    "weibo": {
+      "platform": "weibo",
+      "target_source": "automatic_stances",
+      "embedding_source": "google-bert/bert-base-multilingual-cased@3f076fdb1ab68d5b2880cb87a0886f315b8146f8:masked_mean:128",
+      "encoder": null,
+      "embedding_dim": 768,
+      "window_hours": 6.0,
+      "epochs": 8,
+      "seed": 7,
+      "observation_end": 489.051111111,
+      "split": {
+        "train": [
+          6.0
+        ],
+        "validation": [
+          12.0
+        ],
+        "test": [
+          36.0
+        ]
+      },
+      "confirmed_subset": [],
+      "scored_events": 4,
+      "model_settings": {
+        "biased_assimilation": {
+          "selected": {
+            "bias": 0.0
+          },
+          "candidates": [
+            {
+              "bias": 0.0
+            },
+            {
+              "bias": 0.5
+            },
+            {
+              "bias": 1.0
+            },
+            {
+              "bias": 2.0
+            }
+          ]
+        },
+        "activity_driven": {
+          "selected": {
+            "homophily": 0.0,
+            "strength": 1.5
+          },
+          "candidates": [
+            {
+              "homophily": 0.0,
+              "strength": 0.5
+            },
+            {
+              "homophily": 0.0,
+              "strength": 1.5
+            },
+            {
+              "homophily": 1.0,
+              "strength": 0.5
+            },
+            {
+              "homophily": 1.0,
+              "strength": 1.5
+            }
+          ]
+        },
+        "three_body": {
+          "selected": {
+            "reinforcement": 0.0,
+            "step": 0.25
+          },
+          "candidates": [
+            {
+              "reinforcement": 0.0,
+              "step": 0.25
+            },
+            {
+              "reinforcement": 0.0,
+              "step": 0.75
+            },
+            {
+              "reinforcement": -1.0,
+              "step": 0.25
+            },
+            {
+              "reinforcement": -1.0,
+              "step": 0.75
+            },
+            {
+              "reinforcement": -2.0,
+              "step": 0.25
+            },
+            {
+              "reinforcement": -2.0,
+              "step": 0.75
+            }
+          ]
+        },
+        "sinn": {
+          "variant": "SINN-DeGroot",
+          "profile": false,
+          "pretraining": "none",
+          "collocation": "training time only",
+          "class_readout": "P(+1)-P(-1) at window midpoint",
+          "cold_start": "mean prediction across training users",
+          "source": "https://github.com/mayaokawa/opinion_dynamics/tree/32441421a9a012acc64b206f73a2b6525580e3ce",
+          "selected_epoch": 8
+        },
+        "unigo": {
+          "variant": "UniGO_s",
+          "pretraining": "none",
+          "history": "10 prefix bins, cumulative user means of training-only text estimates",
+          "source": "https://github.com/Lihaogx/UniGO/tree/11393c87fc49e7fbf3a9f2cbe9d009034b306cfd",
+          "loss": "unit-scale topic MSE + 0.25 * optional returning-user MSE + assignment KL",
+          "topic_target": "equal-discussion mean over all scored expressions in next window",
+          "returning_user_weight": 0.25,
+          "training_windows": 1,
+          "windows_with_returning_user_targets": 0,
+          "returning_user_window_targets": 0,
+          "selected_epoch": 8
+        },
+        "moiguide": {
+          "full_fit": {
+            "lr": 0.05,
+            "epoch": 8,
+            "validation_MAE": 0.00015908479690551758
+          },
+          "user_only_fit": {
+            "lr": 0.05,
+            "epoch": 8,
+            "validation_MAE": 5.805492401123047e-05
+          },
+          "mechanism_fits": "shared exactly: fixed-text readout and gradients are independent of A_uu'",
+          "fixed_network": "freeze all observed relations at each forecast origin for one step",
+          "initial_stances": "mean of earlier estimated expressions per author; prefix mean if unavailable",
+          "openness": "N(0.5,0.2^2) truncated to [0,1]; seeded per user",
+          "activity": "one round per target window; nu=1, beta=1, lookback=5 rounds",
+          "user_edge_update": "delta=0.15, gamma=0.1",
+          "bot_threshold": 0.2,
+          "contact_rule": "reuse verified, prefix-known contacts from the preceding window only",
+          "test_origin_audits": [
+            {
+              "start": 36.0,
+              "observed_users": 94,
+              "own_expression_users": 58,
+              "prefix_mean_proxy_users": 36,
+              "confirmed_contacts_used": 0,
+              "threshold_triggers": 0,
+              "HH_absolute_increment": 0.0,
+              "HB_absolute_increment": 0.0,
+              "variants": {
+                "full": {
+                  "strengthened_user_pairs": 4371,
+                  "absolute_user_movement": 0.0
+                },
+                "user_only": {
+                  "strengthened_user_pairs": 4371,
+                  "absolute_user_movement": 0.0
+                },
+                "no_human": {
+                  "strengthened_user_pairs": 4371,
+                  "absolute_user_movement": 0.0
+                },
+                "fixed_network": {
+                  "strengthened_user_pairs": 0,
+                  "absolute_user_movement": 0.0
+                },
+                "no_bot": {
+                  "strengthened_user_pairs": 4371,
+                  "absolute_user_movement": 0.0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "rows": {
+        "biased_assimilation": {
+          "windows": 1,
+          "MAE": 0.0,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 36.0,
+              "observed": 1.0,
+              "predicted": 1.0
+            }
+          ]
+        },
+        "activity_driven": {
+          "windows": 1,
+          "MAE": 0.09733353004167189,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 36.0,
+              "observed": 1.0,
+              "predicted": 0.9026664699583281
+            }
+          ]
+        },
+        "three_body": {
+          "windows": 1,
+          "MAE": 0.0,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 36.0,
+              "observed": 1.0,
+              "predicted": 1.0
+            }
+          ]
+        },
+        "sinn": {
+          "windows": 1,
+          "MAE": 1.3554787039756775,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 36.0,
+              "observed": 1.0,
+              "predicted": -0.3554787039756775
+            }
+          ]
+        },
+        "unigo": {
+          "windows": 1,
+          "MAE": 0.9770410060882568,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 36.0,
+              "observed": 1.0,
+              "predicted": 0.022958993911743164
+            }
+          ]
+        },
+        "full": {
+          "windows": 1,
+          "MAE": 0.00015908479690551758,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 36.0,
+              "observed": 1.0,
+              "predicted": 0.9998409152030945
+            }
+          ]
+        },
+        "user_only": {
+          "windows": 1,
+          "MAE": 5.805492401123047e-05,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 36.0,
+              "observed": 1.0,
+              "predicted": 0.9999419450759888
+            }
+          ]
+        },
+        "no_human": {
+          "windows": 1,
+          "MAE": 0.00015908479690551758,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 36.0,
+              "observed": 1.0,
+              "predicted": 0.9998409152030945
+            }
+          ]
+        },
+        "fixed_network": {
+          "windows": 1,
+          "MAE": 0.00015908479690551758,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 36.0,
+              "observed": 1.0,
+              "predicted": 0.9998409152030945
+            }
+          ]
+        },
+        "full_confirmed": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": []
+        },
+        "no_bot_confirmed": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": []
+        }
+      },
+      "input_sha256": {
+        "data": "72b237465195ac7ebac590a8f5b2725b939bd6afa0b28f79851ed704c3f59c36",
+        "labels": "45bcfcbe95057ac449c2f19b061c415f3b70e23a2aac0e37016656d230f46633",
+        "contacts": "e8db5cf10357d5e6235764527d6e90065a70de57d696f7d37b4385d1ee0ba85a"
+      }
+    },
+    "rednote": {
+      "platform": "rednote",
+      "target_source": "automatic_stances",
+      "embedding_source": "google-bert/bert-base-multilingual-cased@3f076fdb1ab68d5b2880cb87a0886f315b8146f8:masked_mean:128",
+      "encoder": null,
+      "embedding_dim": 768,
+      "window_hours": 6.0,
+      "epochs": 8,
+      "seed": 7,
+      "observation_end": 567.625277778,
+      "split": {
+        "train": [
+          6.0,
+          12.0,
+          18.0,
+          24.0,
+          30.0,
+          36.0,
+          48.0,
+          60.0
+        ],
+        "validation": [
+          66.0,
+          90.0
+        ],
+        "test": [
+          132.0,
+          156.0,
+          162.0,
+          246.0
+        ]
+      },
+      "confirmed_subset": [],
+      "scored_events": 48,
+      "model_settings": {
+        "biased_assimilation": {
+          "selected": {
+            "bias": 0.0
+          },
+          "candidates": [
+            {
+              "bias": 0.0
+            },
+            {
+              "bias": 0.5
+            },
+            {
+              "bias": 1.0
+            },
+            {
+              "bias": 2.0
+            }
+          ]
+        },
+        "activity_driven": {
+          "selected": {
+            "homophily": 0.0,
+            "strength": 1.5
+          },
+          "candidates": [
+            {
+              "homophily": 0.0,
+              "strength": 0.5
+            },
+            {
+              "homophily": 0.0,
+              "strength": 1.5
+            },
+            {
+              "homophily": 1.0,
+              "strength": 0.5
+            },
+            {
+              "homophily": 1.0,
+              "strength": 1.5
+            }
+          ]
+        },
+        "three_body": {
+          "selected": {
+            "reinforcement": 0.0,
+            "step": 0.75
+          },
+          "candidates": [
+            {
+              "reinforcement": 0.0,
+              "step": 0.25
+            },
+            {
+              "reinforcement": 0.0,
+              "step": 0.75
+            },
+            {
+              "reinforcement": -1.0,
+              "step": 0.25
+            },
+            {
+              "reinforcement": -1.0,
+              "step": 0.75
+            },
+            {
+              "reinforcement": -2.0,
+              "step": 0.25
+            },
+            {
+              "reinforcement": -2.0,
+              "step": 0.75
+            }
+          ]
+        },
+        "sinn": {
+          "variant": "SINN-DeGroot",
+          "profile": false,
+          "pretraining": "none",
+          "collocation": "training time only",
+          "class_readout": "P(+1)-P(-1) at window midpoint",
+          "cold_start": "mean prediction across training users",
+          "source": "https://github.com/mayaokawa/opinion_dynamics/tree/32441421a9a012acc64b206f73a2b6525580e3ce",
+          "selected_epoch": 8
+        },
+        "unigo": {
+          "variant": "UniGO_s",
+          "pretraining": "none",
+          "history": "10 prefix bins, cumulative user means of training-only text estimates",
+          "source": "https://github.com/Lihaogx/UniGO/tree/11393c87fc49e7fbf3a9f2cbe9d009034b306cfd",
+          "loss": "unit-scale topic MSE + 0.25 * optional returning-user MSE + assignment KL",
+          "topic_target": "equal-discussion mean over all scored expressions in next window",
+          "returning_user_weight": 0.25,
+          "training_windows": 8,
+          "windows_with_returning_user_targets": 1,
+          "returning_user_window_targets": 1,
+          "selected_epoch": 1
+        },
+        "moiguide": {
+          "full_fit": {
+            "lr": 0.02,
+            "epoch": 8,
+            "validation_MAE": 0.0018912829691544175
+          },
+          "user_only_fit": {
+            "lr": 0.02,
+            "epoch": 6,
+            "validation_MAE": 0.00413160677999258
+          },
+          "mechanism_fits": "shared exactly: fixed-text readout and gradients are independent of A_uu'",
+          "fixed_network": "freeze all observed relations at each forecast origin for one step",
+          "initial_stances": "mean of earlier estimated expressions per author; prefix mean if unavailable",
+          "openness": "N(0.5,0.2^2) truncated to [0,1]; seeded per user",
+          "activity": "one round per target window; nu=1, beta=1, lookback=5 rounds",
+          "user_edge_update": "delta=0.15, gamma=0.1",
+          "bot_threshold": 0.2,
+          "contact_rule": "reuse verified, prefix-known contacts from the preceding window only",
+          "test_origin_audits": [
+            {
+              "start": 132.0,
+              "observed_users": 994,
+              "own_expression_users": 819,
+              "prefix_mean_proxy_users": 175,
+              "confirmed_contacts_used": 0,
+              "threshold_triggers": 0,
+              "HH_absolute_increment": 191.70102922570902,
+              "HB_absolute_increment": 0.0,
+              "variants": {
+                "full": {
+                  "strengthened_user_pairs": 186208,
+                  "absolute_user_movement": 191.70102922570902
+                },
+                "user_only": {
+                  "strengthened_user_pairs": 186208,
+                  "absolute_user_movement": 191.70102922570902
+                },
+                "no_human": {
+                  "strengthened_user_pairs": 171082,
+                  "absolute_user_movement": 0.0
+                },
+                "fixed_network": {
+                  "strengthened_user_pairs": 0,
+                  "absolute_user_movement": 191.70102922570902
+                },
+                "no_bot": {
+                  "strengthened_user_pairs": 186208,
+                  "absolute_user_movement": 191.70102922570902
+                }
+              }
+            },
+            {
+              "start": 156.0,
+              "observed_users": 1004,
+              "own_expression_users": 828,
+              "prefix_mean_proxy_users": 176,
+              "confirmed_contacts_used": 0,
+              "threshold_triggers": 0,
+              "HH_absolute_increment": 191.54571518683596,
+              "HB_absolute_increment": 0.0,
+              "variants": {
+                "full": {
+                  "strengthened_user_pairs": 192888,
+                  "absolute_user_movement": 191.54571518683593
+                },
+                "user_only": {
+                  "strengthened_user_pairs": 192888,
+                  "absolute_user_movement": 191.54571518683593
+                },
+                "no_human": {
+                  "strengthened_user_pairs": 175977,
+                  "absolute_user_movement": 0.0
+                },
+                "fixed_network": {
+                  "strengthened_user_pairs": 0,
+                  "absolute_user_movement": 191.54571518683593
+                },
+                "no_bot": {
+                  "strengthened_user_pairs": 192888,
+                  "absolute_user_movement": 191.54571518683593
+                }
+              }
+            },
+            {
+              "start": 162.0,
+              "observed_users": 1009,
+              "own_expression_users": 833,
+              "prefix_mean_proxy_users": 176,
+              "confirmed_contacts_used": 0,
+              "threshold_triggers": 0,
+              "HH_absolute_increment": 191.35595611761943,
+              "HB_absolute_increment": 0.0,
+              "variants": {
+                "full": {
+                  "strengthened_user_pairs": 194564,
+                  "absolute_user_movement": 191.35595611761943
+                },
+                "user_only": {
+                  "strengthened_user_pairs": 194564,
+                  "absolute_user_movement": 191.35595611761943
+                },
+                "no_human": {
+                  "strengthened_user_pairs": 177786,
+                  "absolute_user_movement": 0.0
+                },
+                "fixed_network": {
+                  "strengthened_user_pairs": 0,
+                  "absolute_user_movement": 191.35595611761943
+                },
+                "no_bot": {
+                  "strengthened_user_pairs": 194564,
+                  "absolute_user_movement": 191.35595611761943
+                }
+              }
+            },
+            {
+              "start": 246.0,
+              "observed_users": 1021,
+              "own_expression_users": 845,
+              "prefix_mean_proxy_users": 176,
+              "confirmed_contacts_used": 0,
+              "threshold_triggers": 0,
+              "HH_absolute_increment": 193.49489064374438,
+              "HB_absolute_increment": 0.0,
+              "variants": {
+                "full": {
+                  "strengthened_user_pairs": 198542,
+                  "absolute_user_movement": 193.49489064374438
+                },
+                "user_only": {
+                  "strengthened_user_pairs": 198542,
+                  "absolute_user_movement": 193.49489064374438
+                },
+                "no_human": {
+                  "strengthened_user_pairs": 180702,
+                  "absolute_user_movement": 0.0
+                },
+                "fixed_network": {
+                  "strengthened_user_pairs": 0,
+                  "absolute_user_movement": 193.49489064374438
+                },
+                "no_bot": {
+                  "strengthened_user_pairs": 198542,
+                  "absolute_user_movement": 193.49489064374438
+                }
+              }
+            }
+          ]
+        }
+      },
+      "rows": {
+        "biased_assimilation": {
+          "windows": 4,
+          "MAE": 0.22297022819919066,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 132.0,
+              "observed": 0.0,
+              "predicted": 0.2278062707722801
+            },
+            {
+              "start": 156.0,
+              "observed": 0.0,
+              "predicted": 0.22156450959554375
+            },
+            {
+              "start": 162.0,
+              "observed": 0.0,
+              "predicted": 0.2247478894910461
+            },
+            {
+              "start": 246.0,
+              "observed": 0.0,
+              "predicted": 0.21776224293789262
+            }
+          ]
+        },
+        "activity_driven": {
+          "windows": 4,
+          "MAE": 0.1398961377691576,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 132.0,
+              "observed": 0.0,
+              "predicted": 0.14365539009120298
+            },
+            {
+              "start": 156.0,
+              "observed": 0.0,
+              "predicted": 0.13871622091314098
+            },
+            {
+              "start": 162.0,
+              "observed": 0.0,
+              "predicted": 0.14102685847767882
+            },
+            {
+              "start": 246.0,
+              "observed": 0.0,
+              "predicted": 0.13618608159460763
+            }
+          ]
+        },
+        "three_body": {
+          "windows": 4,
+          "MAE": 0.1846965483316971,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 132.0,
+              "observed": 0.0,
+              "predicted": 0.1896691423063458
+            },
+            {
+              "start": 156.0,
+              "observed": 0.0,
+              "predicted": 0.18311121173928174
+            },
+            {
+              "start": 162.0,
+              "observed": 0.0,
+              "predicted": 0.18622327580630701
+            },
+            {
+              "start": 246.0,
+              "observed": 0.0,
+              "predicted": 0.17978256347485383
+            }
+          ]
+        },
+        "sinn": {
+          "windows": 4,
+          "MAE": 0.11204084381461143,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 132.0,
+              "observed": 0.0,
+              "predicted": 0.11202682554721832
+            },
+            {
+              "start": 156.0,
+              "observed": 0.0,
+              "predicted": 0.11203780770301819
+            },
+            {
+              "start": 162.0,
+              "observed": 0.0,
+              "predicted": 0.11204004287719727
+            },
+            {
+              "start": 246.0,
+              "observed": 0.0,
+              "predicted": 0.11205869913101196
+            }
+          ]
+        },
+        "unigo": {
+          "windows": 4,
+          "MAE": 0.019695227965712547,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 132.0,
+              "observed": 0.0,
+              "predicted": 0.01969379559159279
+            },
+            {
+              "start": 156.0,
+              "observed": 0.0,
+              "predicted": 0.01969444379210472
+            },
+            {
+              "start": 162.0,
+              "observed": 0.0,
+              "predicted": 0.019696004688739777
+            },
+            {
+              "start": 246.0,
+              "observed": 0.0,
+              "predicted": 0.019696667790412903
+            }
+          ]
+        },
+        "full": {
+          "windows": 4,
+          "MAE": 0.0018912829691544175,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 132.0,
+              "observed": 0.0,
+              "predicted": 0.0018912829691544175
+            },
+            {
+              "start": 156.0,
+              "observed": 0.0,
+              "predicted": 0.0018912829691544175
+            },
+            {
+              "start": 162.0,
+              "observed": 0.0,
+              "predicted": 0.0018912829691544175
+            },
+            {
+              "start": 246.0,
+              "observed": 0.0,
+              "predicted": 0.0018912829691544175
+            }
+          ]
+        },
+        "user_only": {
+          "windows": 4,
+          "MAE": 0.00413160677999258,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 132.0,
+              "observed": 0.0,
+              "predicted": -0.00413160677999258
+            },
+            {
+              "start": 156.0,
+              "observed": 0.0,
+              "predicted": -0.00413160677999258
+            },
+            {
+              "start": 162.0,
+              "observed": 0.0,
+              "predicted": -0.00413160677999258
+            },
+            {
+              "start": 246.0,
+              "observed": 0.0,
+              "predicted": -0.00413160677999258
+            }
+          ]
+        },
+        "no_human": {
+          "windows": 4,
+          "MAE": 0.0018912829691544175,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 132.0,
+              "observed": 0.0,
+              "predicted": 0.0018912829691544175
+            },
+            {
+              "start": 156.0,
+              "observed": 0.0,
+              "predicted": 0.0018912829691544175
+            },
+            {
+              "start": 162.0,
+              "observed": 0.0,
+              "predicted": 0.0018912829691544175
+            },
+            {
+              "start": 246.0,
+              "observed": 0.0,
+              "predicted": 0.0018912829691544175
+            }
+          ]
+        },
+        "fixed_network": {
+          "windows": 4,
+          "MAE": 0.0018912829691544175,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 132.0,
+              "observed": 0.0,
+              "predicted": 0.0018912829691544175
+            },
+            {
+              "start": 156.0,
+              "observed": 0.0,
+              "predicted": 0.0018912829691544175
+            },
+            {
+              "start": 162.0,
+              "observed": 0.0,
+              "predicted": 0.0018912829691544175
+            },
+            {
+              "start": 246.0,
+              "observed": 0.0,
+              "predicted": 0.0018912829691544175
+            }
+          ]
+        },
+        "full_confirmed": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": []
+        },
+        "no_bot_confirmed": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": []
+        }
+      },
+      "input_sha256": {
+        "data": "4b348073d841e4d3958d8c36e43836cb1d3b5874baf5d5c17b8412999dfcae1d",
+        "labels": "55a97948b5646c227fc4c0a4db7da2f78e7f4ce233dbabdb2db37e994adecbaa",
+        "contacts": "e8db5cf10357d5e6235764527d6e90065a70de57d696f7d37b4385d1ee0ba85a"
+      }
+    },
+    "twitter": {
+      "platform": "twitter",
+      "target_source": "automatic_stances",
+      "embedding_source": "google-bert/bert-base-multilingual-cased@3f076fdb1ab68d5b2880cb87a0886f315b8146f8:masked_mean:128",
+      "encoder": null,
+      "embedding_dim": 768,
+      "window_hours": 6.0,
+      "epochs": 8,
+      "seed": 7,
+      "observation_end": 431.833333333,
+      "split": {
+        "train": [
+          24.0,
+          36.0,
+          42.0,
+          48.0
+        ],
+        "validation": [
+          78.0
+        ],
+        "test": [
+          84.0,
+          132.0
+        ]
+      },
+      "confirmed_subset": [],
+      "scored_events": 9,
+      "model_settings": {
+        "biased_assimilation": {
+          "selected": {
+            "bias": 2.0
+          },
+          "candidates": [
+            {
+              "bias": 0.0
+            },
+            {
+              "bias": 0.5
+            },
+            {
+              "bias": 1.0
+            },
+            {
+              "bias": 2.0
+            }
+          ]
+        },
+        "activity_driven": {
+          "selected": {
+            "homophily": 1.0,
+            "strength": 1.5
+          },
+          "candidates": [
+            {
+              "homophily": 0.0,
+              "strength": 0.5
+            },
+            {
+              "homophily": 0.0,
+              "strength": 1.5
+            },
+            {
+              "homophily": 1.0,
+              "strength": 0.5
+            },
+            {
+              "homophily": 1.0,
+              "strength": 1.5
+            }
+          ]
+        },
+        "three_body": {
+          "selected": {
+            "reinforcement": -2.0,
+            "step": 0.75
+          },
+          "candidates": [
+            {
+              "reinforcement": 0.0,
+              "step": 0.25
+            },
+            {
+              "reinforcement": 0.0,
+              "step": 0.75
+            },
+            {
+              "reinforcement": -1.0,
+              "step": 0.25
+            },
+            {
+              "reinforcement": -1.0,
+              "step": 0.75
+            },
+            {
+              "reinforcement": -2.0,
+              "step": 0.25
+            },
+            {
+              "reinforcement": -2.0,
+              "step": 0.75
+            }
+          ]
+        },
+        "sinn": {
+          "variant": "SINN-DeGroot",
+          "profile": false,
+          "pretraining": "none",
+          "collocation": "training time only",
+          "class_readout": "P(+1)-P(-1) at window midpoint",
+          "cold_start": "mean prediction across training users",
+          "source": "https://github.com/mayaokawa/opinion_dynamics/tree/32441421a9a012acc64b206f73a2b6525580e3ce",
+          "selected_epoch": 8
+        },
+        "unigo": {
+          "variant": "UniGO_s",
+          "pretraining": "none",
+          "history": "10 prefix bins, cumulative user means of training-only text estimates",
+          "source": "https://github.com/Lihaogx/UniGO/tree/11393c87fc49e7fbf3a9f2cbe9d009034b306cfd",
+          "loss": "unit-scale topic MSE + 0.25 * optional returning-user MSE + assignment KL",
+          "topic_target": "equal-discussion mean over all scored expressions in next window",
+          "returning_user_weight": 0.25,
+          "training_windows": 4,
+          "windows_with_returning_user_targets": 2,
+          "returning_user_window_targets": 2,
+          "selected_epoch": 8
+        },
+        "moiguide": {
+          "full_fit": {
+            "lr": 0.05,
+            "epoch": 8,
+            "validation_MAE": 8.940696716308594e-06
+          },
+          "user_only_fit": {
+            "lr": 0.05,
+            "epoch": 8,
+            "validation_MAE": 0.0011458992958068848
+          },
+          "mechanism_fits": "shared exactly: fixed-text readout and gradients are independent of A_uu'",
+          "fixed_network": "freeze all observed relations at each forecast origin for one step",
+          "initial_stances": "mean of earlier estimated expressions per author; prefix mean if unavailable",
+          "openness": "N(0.5,0.2^2) truncated to [0,1]; seeded per user",
+          "activity": "one round per target window; nu=1, beta=1, lookback=5 rounds",
+          "user_edge_update": "delta=0.15, gamma=0.1",
+          "bot_threshold": 0.2,
+          "contact_rule": "reuse verified, prefix-known contacts from the preceding window only",
+          "test_origin_audits": [
+            {
+              "start": 84.0,
+              "observed_users": 506,
+              "own_expression_users": 501,
+              "prefix_mean_proxy_users": 5,
+              "confirmed_contacts_used": 0,
+              "threshold_triggers": 0,
+              "HH_absolute_increment": 41.51410487756391,
+              "HB_absolute_increment": 0.0,
+              "variants": {
+                "full": {
+                  "strengthened_user_pairs": 73042,
+                  "absolute_user_movement": 41.51410487756391
+                },
+                "user_only": {
+                  "strengthened_user_pairs": 73042,
+                  "absolute_user_movement": 41.51410487756391
+                },
+                "no_human": {
+                  "strengthened_user_pairs": 50659,
+                  "absolute_user_movement": 0.0
+                },
+                "fixed_network": {
+                  "strengthened_user_pairs": 0,
+                  "absolute_user_movement": 41.51410487756391
+                },
+                "no_bot": {
+                  "strengthened_user_pairs": 73042,
+                  "absolute_user_movement": 41.51410487756391
+                }
+              }
+            },
+            {
+              "start": 132.0,
+              "observed_users": 517,
+              "own_expression_users": 512,
+              "prefix_mean_proxy_users": 5,
+              "confirmed_contacts_used": 0,
+              "threshold_triggers": 0,
+              "HH_absolute_increment": 42.443305730294284,
+              "HB_absolute_increment": 0.0,
+              "variants": {
+                "full": {
+                  "strengthened_user_pairs": 76014,
+                  "absolute_user_movement": 42.443305730294284
+                },
+                "user_only": {
+                  "strengthened_user_pairs": 76014,
+                  "absolute_user_movement": 42.443305730294284
+                },
+                "no_human": {
+                  "strengthened_user_pairs": 53063,
+                  "absolute_user_movement": 0.0
+                },
+                "fixed_network": {
+                  "strengthened_user_pairs": 0,
+                  "absolute_user_movement": 42.443305730294284
+                },
+                "no_bot": {
+                  "strengthened_user_pairs": 76014,
+                  "absolute_user_movement": 42.443305730294284
+                }
+              }
+            }
+          ]
+        }
+      },
+      "rows": {
+        "biased_assimilation": {
+          "windows": 2,
+          "MAE": 0.5455007727313602,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 84.0,
+              "observed": 1.0,
+              "predicted": 0.4549701814876219
+            },
+            {
+              "start": 132.0,
+              "observed": 1.0,
+              "predicted": 0.45402827304965765
+            }
+          ]
+        },
+        "activity_driven": {
+          "windows": 2,
+          "MAE": 0.7505660904923892,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 84.0,
+              "observed": 1.0,
+              "predicted": 0.24935648594592194
+            },
+            {
+              "start": 132.0,
+              "observed": 1.0,
+              "predicted": 0.2495113330692995
+            }
+          ]
+        },
+        "three_body": {
+          "windows": 2,
+          "MAE": 0.6904331669290292,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 84.0,
+              "observed": 1.0,
+              "predicted": 0.30938270776317606
+            },
+            {
+              "start": 132.0,
+              "observed": 1.0,
+              "predicted": 0.3097509583787654
+            }
+          ]
+        },
+        "sinn": {
+          "windows": 2,
+          "MAE": 0.7859355509281158,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 84.0,
+              "observed": 1.0,
+              "predicted": 0.21406275033950806
+            },
+            {
+              "start": 132.0,
+              "observed": 1.0,
+              "predicted": 0.21406614780426025
+            }
+          ]
+        },
+        "unigo": {
+          "windows": 2,
+          "MAE": 0.9752298388630152,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 84.0,
+              "observed": 1.0,
+              "predicted": 0.024770691990852356
+            },
+            {
+              "start": 132.0,
+              "observed": 1.0,
+              "predicted": 0.024769630283117294
+            }
+          ]
+        },
+        "full": {
+          "windows": 2,
+          "MAE": 8.940696716308594e-06,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 84.0,
+              "observed": 1.0,
+              "predicted": 0.9999910593032837
+            },
+            {
+              "start": 132.0,
+              "observed": 1.0,
+              "predicted": 0.9999910593032837
+            }
+          ]
+        },
+        "user_only": {
+          "windows": 2,
+          "MAE": 0.0011458992958068848,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 84.0,
+              "observed": 1.0,
+              "predicted": 0.9988541007041931
+            },
+            {
+              "start": 132.0,
+              "observed": 1.0,
+              "predicted": 0.9988541007041931
+            }
+          ]
+        },
+        "no_human": {
+          "windows": 2,
+          "MAE": 8.940696716308594e-06,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 84.0,
+              "observed": 1.0,
+              "predicted": 0.9999910593032837
+            },
+            {
+              "start": 132.0,
+              "observed": 1.0,
+              "predicted": 0.9999910593032837
+            }
+          ]
+        },
+        "fixed_network": {
+          "windows": 2,
+          "MAE": 8.940696716308594e-06,
+          "RAE": null,
+          "predictions": [
+            {
+              "start": 84.0,
+              "observed": 1.0,
+              "predicted": 0.9999910593032837
+            },
+            {
+              "start": 132.0,
+              "observed": 1.0,
+              "predicted": 0.9999910593032837
+            }
+          ]
+        },
+        "full_confirmed": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": []
+        },
+        "no_bot_confirmed": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": []
+        }
+      },
+      "input_sha256": {
+        "data": "a27cde252a260243e671e90b7b61aebd86102d6802744a36464be0556af340f5",
+        "labels": "abe520956e0554e66134d4e6a5e294f34626db5275fa8be86a2d9a0f13824122",
+        "contacts": "e8db5cf10357d5e6235764527d6e90065a70de57d696f7d37b4385d1ee0ba85a"
+      }
+    }
+  }
+}
