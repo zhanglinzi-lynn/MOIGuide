@@ -1,0 +1,750 @@
+{
+  "reference": "Blinded AI reading of each held-out expression and its available parent.",
+  "input_sha256": {
+    "table3": "83b80ea2e768f4a225d9f53f3eca936af74fb6eb35644c4e269a823386e44e0f",
+    "reviews": "0298686792fdc6650ea1497aefa99514ab607e484374cdec3d47e43ab70b9865"
+  },
+  "runs": {
+    "weibo": {
+      "platform": "weibo",
+      "reference": "independent AI reading of held-out expressions",
+      "selection_supported_in_original_fit": false,
+      "selected": {
+        "unit": "hours",
+        "width": 6
+      },
+      "reviewed_expressions": 16,
+      "scored_expressions": 0,
+      "eligible_windows": [],
+      "original_eligible": 0,
+      "common_eligible": 0,
+      "gained": [],
+      "lost": [],
+      "rows": {}
+    },
+    "rednote": {
+      "platform": "rednote",
+      "reference": "independent AI reading of held-out expressions",
+      "selection_supported_in_original_fit": true,
+      "selected": {
+        "unit": "expressions",
+        "width": 48
+      },
+      "reviewed_expressions": 232,
+      "scored_expressions": 5,
+      "eligible_windows": [],
+      "original_eligible": 2,
+      "common_eligible": 0,
+      "gained": [],
+      "lost": [
+        41.54,
+        112.92722222200001
+      ],
+      "rows": {
+        "biased_assimilation": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        },
+        "activity_driven": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        },
+        "three_body": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        },
+        "sinn": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        },
+        "unigo": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        },
+        "full": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        },
+        "user_only": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        },
+        "no_human": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        },
+        "fixed_network": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        },
+        "training_mean": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        },
+        "full_confirmed": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        },
+        "no_bot_confirmed": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        }
+      }
+    },
+    "twitter": {
+      "platform": "twitter",
+      "reference": "independent AI reading of held-out expressions",
+      "selection_supported_in_original_fit": true,
+      "selected": {
+        "unit": "expressions",
+        "width": 48
+      },
+      "reviewed_expressions": 181,
+      "scored_expressions": 9,
+      "eligible_windows": [
+        {
+          "start": 44.955,
+          "end": 51.654166667000005,
+          "forecast_hours": 10.001388889000005,
+          "n_scored": 3,
+          "n_authors": 3,
+          "n_threads": 2,
+          "target": -0.5,
+          "n_expressions": 48
+        },
+        {
+          "start": 51.654166667000005,
+          "end": 64.52833333300002,
+          "forecast_hours": 6.8411111109999965,
+          "n_scored": 3,
+          "n_authors": 3,
+          "n_threads": 3,
+          "target": 0.0,
+          "n_expressions": 48
+        }
+      ],
+      "original_eligible": 1,
+      "common_eligible": 1,
+      "gained": [
+        51.654166667000005
+      ],
+      "lost": [],
+      "rows": {
+        "biased_assimilation": {
+          "windows": 2,
+          "MAE": 1.2002630647234975,
+          "RAE": 4.80105225889399,
+          "predictions": [
+            {
+              "start": 44.955,
+              "observed": -0.5,
+              "predicted": 0.9509323563154841
+            },
+            {
+              "start": 51.654166667000005,
+              "observed": 0.0,
+              "predicted": 0.9495937731315109
+            }
+          ],
+          "common_reviewed": {
+            "windows": 1,
+            "MAE": 1.4509323563154841,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": -0.5,
+                "predicted": 0.9509323563154841
+              }
+            ]
+          },
+          "common_original": {
+            "windows": 1,
+            "MAE": 0.4509323563154841,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": 0.5,
+                "predicted": 0.9509323563154841
+              }
+            ]
+          }
+        },
+        "activity_driven": {
+          "windows": 2,
+          "MAE": 0.9646176782141596,
+          "RAE": 3.8584707128566382,
+          "predictions": [
+            {
+              "start": 44.955,
+              "observed": -0.5,
+              "predicted": 0.7146601947922983
+            },
+            {
+              "start": 51.654166667000005,
+              "observed": 0.0,
+              "predicted": 0.7145751616360211
+            }
+          ],
+          "common_reviewed": {
+            "windows": 1,
+            "MAE": 1.2146601947922981,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": -0.5,
+                "predicted": 0.7146601947922983
+              }
+            ]
+          },
+          "common_original": {
+            "windows": 1,
+            "MAE": 0.21466019479229825,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": 0.5,
+                "predicted": 0.7146601947922983
+              }
+            ]
+          }
+        },
+        "three_body": {
+          "windows": 2,
+          "MAE": 1.1476205118410758,
+          "RAE": 4.590482047364303,
+          "predictions": [
+            {
+              "start": 44.955,
+              "observed": -0.5,
+              "predicted": 0.8979958420043275
+            },
+            {
+              "start": 51.654166667000005,
+              "observed": 0.0,
+              "predicted": 0.8972451816778241
+            }
+          ],
+          "common_reviewed": {
+            "windows": 1,
+            "MAE": 1.3979958420043275,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": -0.5,
+                "predicted": 0.8979958420043275
+              }
+            ]
+          },
+          "common_original": {
+            "windows": 1,
+            "MAE": 0.39799584200432747,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": 0.5,
+                "predicted": 0.8979958420043275
+              }
+            ]
+          }
+        },
+        "sinn": {
+          "windows": 2,
+          "MAE": 0.3403598852455616,
+          "RAE": 1.3614395409822464,
+          "predictions": [
+            {
+              "start": 44.955,
+              "observed": -0.5,
+              "predicted": 0.0903620645403862
+            },
+            {
+              "start": 51.654166667000005,
+              "observed": 0.0,
+              "predicted": 0.090357705950737
+            }
+          ],
+          "common_reviewed": {
+            "windows": 1,
+            "MAE": 0.5903620645403862,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": -0.5,
+                "predicted": 0.0903620645403862
+              }
+            ]
+          },
+          "common_original": {
+            "windows": 1,
+            "MAE": 0.4096379354596138,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": 0.5,
+                "predicted": 0.0903620645403862
+              }
+            ]
+          }
+        },
+        "unigo": {
+          "windows": 2,
+          "MAE": 0.2978561855852604,
+          "RAE": 1.1914247423410416,
+          "predictions": [
+            {
+              "start": 44.955,
+              "observed": -0.5,
+              "predicted": 0.047762610018253326
+            },
+            {
+              "start": 51.654166667000005,
+              "observed": 0.0,
+              "predicted": 0.047949761152267456
+            }
+          ],
+          "common_reviewed": {
+            "windows": 1,
+            "MAE": 0.5477626100182533,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": -0.5,
+                "predicted": 0.047762610018253326
+              }
+            ]
+          },
+          "common_original": {
+            "windows": 1,
+            "MAE": 0.4522373899817467,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": 0.5,
+                "predicted": 0.047762610018253326
+              }
+            ]
+          }
+        },
+        "full": {
+          "windows": 2,
+          "MAE": 1.2499890327453613,
+          "RAE": 4.999956130981445,
+          "predictions": [
+            {
+              "start": 44.955,
+              "observed": -0.5,
+              "predicted": 0.9999890327453613
+            },
+            {
+              "start": 51.654166667000005,
+              "observed": 0.0,
+              "predicted": 0.9999890327453613
+            }
+          ],
+          "common_reviewed": {
+            "windows": 1,
+            "MAE": 1.4999890327453613,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": -0.5,
+                "predicted": 0.9999890327453613
+              }
+            ]
+          },
+          "common_original": {
+            "windows": 1,
+            "MAE": 0.49998903274536133,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": 0.5,
+                "predicted": 0.9999890327453613
+              }
+            ]
+          }
+        },
+        "user_only": {
+          "windows": 2,
+          "MAE": 1.2499929666519165,
+          "RAE": 4.999971866607666,
+          "predictions": [
+            {
+              "start": 44.955,
+              "observed": -0.5,
+              "predicted": 0.9999929666519165
+            },
+            {
+              "start": 51.654166667000005,
+              "observed": 0.0,
+              "predicted": 0.9999929666519165
+            }
+          ],
+          "common_reviewed": {
+            "windows": 1,
+            "MAE": 1.4999929666519165,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": -0.5,
+                "predicted": 0.9999929666519165
+              }
+            ]
+          },
+          "common_original": {
+            "windows": 1,
+            "MAE": 0.4999929666519165,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": 0.5,
+                "predicted": 0.9999929666519165
+              }
+            ]
+          }
+        },
+        "no_human": {
+          "windows": 2,
+          "MAE": 1.2499890327453613,
+          "RAE": 4.999956130981445,
+          "predictions": [
+            {
+              "start": 44.955,
+              "observed": -0.5,
+              "predicted": 0.9999890327453613
+            },
+            {
+              "start": 51.654166667000005,
+              "observed": 0.0,
+              "predicted": 0.9999890327453613
+            }
+          ],
+          "common_reviewed": {
+            "windows": 1,
+            "MAE": 1.4999890327453613,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": -0.5,
+                "predicted": 0.9999890327453613
+              }
+            ]
+          },
+          "common_original": {
+            "windows": 1,
+            "MAE": 0.49998903274536133,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": 0.5,
+                "predicted": 0.9999890327453613
+              }
+            ]
+          }
+        },
+        "fixed_network": {
+          "windows": 2,
+          "MAE": 1.2499890327453613,
+          "RAE": 4.999956130981445,
+          "predictions": [
+            {
+              "start": 44.955,
+              "observed": -0.5,
+              "predicted": 0.9999890327453613
+            },
+            {
+              "start": 51.654166667000005,
+              "observed": 0.0,
+              "predicted": 0.9999890327453613
+            }
+          ],
+          "common_reviewed": {
+            "windows": 1,
+            "MAE": 1.4999890327453613,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": -0.5,
+                "predicted": 0.9999890327453613
+              }
+            ]
+          },
+          "common_original": {
+            "windows": 1,
+            "MAE": 0.49998903274536133,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": 0.5,
+                "predicted": 0.9999890327453613
+              }
+            ]
+          }
+        },
+        "training_mean": {
+          "windows": 2,
+          "MAE": 1.193877551020408,
+          "RAE": 4.775510204081632,
+          "predictions": [
+            {
+              "start": 44.955,
+              "observed": -0.5,
+              "predicted": 0.9438775510204082
+            },
+            {
+              "start": 51.654166667000005,
+              "observed": 0.0,
+              "predicted": 0.9438775510204082
+            }
+          ],
+          "common_reviewed": {
+            "windows": 1,
+            "MAE": 1.443877551020408,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": -0.5,
+                "predicted": 0.9438775510204082
+              }
+            ]
+          },
+          "common_original": {
+            "windows": 1,
+            "MAE": 0.44387755102040816,
+            "RAE": null,
+            "predictions": [
+              {
+                "start": 44.955,
+                "observed": 0.5,
+                "predicted": 0.9438775510204082
+              }
+            ]
+          }
+        },
+        "full_confirmed": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        },
+        "no_bot_confirmed": {
+          "windows": 0,
+          "MAE": null,
+          "RAE": null,
+          "predictions": [],
+          "common_reviewed": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          },
+          "common_original": {
+            "windows": 0,
+            "MAE": null,
+            "RAE": null,
+            "predictions": []
+          }
+        }
+      }
+    }
+  }
+}
