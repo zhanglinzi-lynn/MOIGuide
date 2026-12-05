@@ -15,7 +15,7 @@ def load_dataset(path):
     return data
 
 
-def load_labels(path, events):
+def load_labels(path, events, *, allow_empty=False):
     """Read human-coded expressed stances for one platform's local event IDs."""
     by_id = {event["id"]: event for event in events}
     labels = {}
@@ -31,7 +31,7 @@ def load_labels(path, events):
             if value not in (-1.0, 0.0, 1.0) or not by_id[event_id]["has_text"]:
                 raise ValueError(f"Expected an expressed stance (-1, 0, 1) for {event_id}")
             labels[event_id] = value
-    if not labels:
+    if not labels and not allow_empty:
         raise ValueError("The label file contains no coded stances.")
     return labels
 
@@ -82,9 +82,21 @@ def forecast_errors(observed, predicted):
         raise ValueError("All scores must be finite.")
     total_error = sum(abs(o - p) for o, p in zip(observed, predicted))
     mean = fmean(observed)
-    dispersion = sum(abs(o - mean) for o in observed)
+    # Repeated non-binary fractions may differ from their floating-point mean by an ulp.
+    constant = math.isclose(min(observed), max(observed), rel_tol=0.0, abs_tol=1e-12)
+    dispersion = 0.0 if constant else sum(abs(o - mean) for o in observed)
     return {"windows": len(observed), "MAE": total_error / len(observed),
             "RAE": total_error / dispersion if dispersion > 0 else None}
+
+
+def paired_metrics(starts, values, targets):
+    if len(starts) != len(values):
+        raise ValueError("Forecast count does not match the shared evaluation windows.")
+    if not starts:
+        return {"windows": 0, "MAE": None, "RAE": None, "predictions": []}
+    truth = [targets[s] for s in starts]
+    return {**forecast_errors(truth, values), "predictions": [
+        {"start": s, "observed": y, "predicted": float(p)} for s, y, p in zip(starts, truth, values)]}
 
 
 def scenario_metrics(consensus_runs, opinions_runs, entry=0, reference=1.0, alpha=0.1):

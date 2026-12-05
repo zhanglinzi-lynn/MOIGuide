@@ -176,7 +176,8 @@ def _advance(origin, step, variant, config):
 
 
 def fit_moi_rows(data, labels, train_starts, valid_starts, test_starts, *,
-                 hours, epochs, seed, dim, encode, stances, contacts, lrs):
+                 hours, epochs, seed, dim, encode, stances, contacts, lrs,
+                 topic_targets=None, horizon_hours=None):
     """Fit against train/validation window targets; predict test starts with no test labels.
 
     stances maps event IDs to text estimates from a training-only observation
@@ -194,8 +195,12 @@ def fit_moi_rows(data, labels, train_starts, valid_starts, test_starts, *,
     if epochs < 1 or not lrs or any(not math.isfinite(lr) or lr <= 0 for lr in lrs):
         raise ValueError("Supply positive epochs and finite positive learning rates")
     # Bound label access even if a caller mistakenly provides later annotations.
-    fit_events = [event for event in data["events"] if event["time"] < valid_starts[-1] + hours]
-    targets = window_targets(fit_events, labels, hours)
+    if topic_targets is None:
+        fit_events = [event for event in data["events"] if event["time"] < valid_starts[-1] + hours]
+        targets = window_targets(fit_events, labels, hours)
+    else:
+        targets = {s: topic_targets[s] for s in train_starts + valid_starts}
+    horizon_hours = horizon_hours or {}
     if any(t not in targets for t in train_starts + valid_starts):
         raise ValueError("Training and validation require an independently coded target per window")
     train = [_origin(data, t, dim, encode) for t in train_starts]
@@ -213,7 +218,7 @@ def fit_moi_rows(data, labels, train_starts, valid_starts, test_starts, *,
         for t in test_starts:
             origin = _origin(data, t, dim, encode)
             config = SimulationConfig(n_users=len(origin.snapshot.user_ids))
-            step = _interactions(origin, data["events"], stances, contacts, hours, seed, config)
+            step = _interactions(origin, data["events"], stances, contacts, horizon_hours.get(t, hours), seed, config)
             full_state = initialize_neural_state(full.encoder, origin.snapshot)
             audit = {"start": float(t), **step.diagnostics, "variants": {}}
             for key in keys:

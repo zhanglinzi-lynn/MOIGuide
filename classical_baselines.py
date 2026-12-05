@@ -128,7 +128,7 @@ def _three_body(x, discussions, reinforcement=-1.0, step=0.25):
     return x + step * drift / mass.max() if mass.max() > 0 else x.copy()
 
 
-def predict_classical(name, events, cutoff, stances, *, params=None, seed=7):
+def predict_classical(name, events, cutoff, stances, *, params=None, seed=7, author_balanced=False):
     """Return next-window topic consensus from events with time strictly below cutoff.
 
     stances maps event IDs to estimates on [-1,1] supplied by a text scorer fit
@@ -180,4 +180,6 @@ def predict_classical(name, events, cutoff, stances, *, params=None, seed=7):
     # The AD model has unbounded latent states. Project each forecast to the
     # benchmark's observed stance scale before aggregating individual forecasts.
     updated = np.clip(updated, -1.0, 1.0)
+    if author_balanced:
+        return float(np.mean([updated[sorted(set(writers))].mean() for writers in expressions.values()]))
     return float(np.mean([updated[writers].mean() for writers in expressions.values()]))

@@ -18,6 +18,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from evaluation import visible_edges, window_targets
+from group_windows import locate_windows
 
 
 @dataclass
@@ -28,7 +29,7 @@ class Prefix:
     edges: torch.Tensor
 
 
-def _prefix(events, stances, cutoff, hours, lookback=10):
+def _prefix(events, stances, cutoff, hours, lookback=10, *, author_balanced=False):
     """Matrices on already visible authors. Never use a future speaker roster."""
     past = [e for e in events if e["time"] < cutoff]
     users = tuple(sorted({e["user"] for e in past}))
@@ -56,6 +57,8 @@ def _prefix(events, stances, cutoff, hours, lookback=10):
         raise ValueError("No expressive discussion before forecast origin.")
     weights = torch.zeros(len(users))
     for rows in writers.values():
+        if author_balanced:
+            rows = sorted(set(rows))
         weights += torch.bincount(torch.tensor(rows), minlength=len(users)) / (len(writers) * len(rows))
     # Each historical bin uses that user's mean cumulative estimated opinion,
     # or the matching historical population mean; no backwards interpolation.
@@ -211,12 +214,15 @@ class NeuralPredictor:
     user_map: dict
     metadata: dict
 
-    def predict(self, cutoff):
+    author_balanced: bool = False
+
+    def predict(self, cutoff, horizon_hours=None):
+        hours = self.hours if horizon_hours is None else horizon_hours
         self.model.eval()
         with torch.no_grad():
-            prefix = _prefix(self.events, self.stances, cutoff, self.hours)
+            prefix = _prefix(self.events, self.stances, cutoff, hours, author_balanced=self.author_balanced)
             if isinstance(self.model, SINN):
-                midpoint = (cutoff + self.hours / 2) / self.train_end
+                midpoint = (cutoff + hours / 2) / self.train_end
                 values = self.model.at(prefix.users, self.user_map, midpoint)
             else:
                 values, _ = self.model(prefix)
@@ -224,7 +230,7 @@ class NeuralPredictor:
 
 
 def fit_neural_baseline(name, data, labels, train_starts, valid_starts, *, hours, epochs=8,
-                        seed=7, stances=None, unigo_checkpoint=None):
+                        seed=7, stances=None, unigo_checkpoint=None, group_fit=None):
     """Train/validate on supplied windows. The returned predictor retains no gold labels.
 
     stances: event_id -> text estimate from a training-only mapping, never held-out
@@ -234,10 +240,12 @@ def fit_neural_baseline(name, data, labels, train_starts, valid_starts, *, hours
     if name not in ("sinn", "unigo") or not math.isfinite(hours) or hours <= 0 or epochs < 1:
         raise ValueError("Use sinn or unigo, positive hours and epochs.")
     train_starts, valid_starts = tuple(train_starts), tuple(valid_starts)
-    if not train_starts or not valid_starts or max(train_starts) + hours > min(valid_starts):
+    if not train_starts or not valid_starts:
+        raise ValueError("Need nonempty train and validation windows.")
+    train_end = max(train_starts) + hours if group_fit is None else group_fit[max(train_starts)].end
+    if train_end > min(valid_starts):
         raise ValueError("Disjoint, chronological train and validation windows are required.")
     events = data["events"]
-    train_end = max(train_starts) + hours
     if unigo_checkpoint is not None and name != "unigo":
         raise ValueError("Pass a UniGO checkpoint only for the UniGO baseline.")
     if name == "unigo" and stances is None:
@@ -245,14 +253,21 @@ def fit_neural_baseline(name, data, labels, train_starts, valid_starts, *, hours
     stances = stances if name == "unigo" else {}
     torch.manual_seed(seed)
     # Restrict labels before any target lookup; test gold never enters estimation.
-    allowed = {round(start / hours) for start in (*train_starts, *valid_starts)}
-    training = {round(start / hours) for start in train_starts}
-    coded = [e for e in events if math.floor(e["time"] / hours) in allowed
+    all_starts = set((*train_starts, *valid_starts))
+    if group_fit is None:
+        event_origin = {e["id"]: math.floor(e["time"] / hours) * hours for e in events}
+        fit_hours = {s: hours for s in all_starts}
+    else:
+        event_origin = locate_windows(events, group_fit)
+        fit_hours = {s: group_fit[s].forecast_hours for s in all_starts}
+    coded = [e for e in events if event_origin.get(e["id"]) in all_starts
              and e["id"] in labels and e["has_text"]]
-    train_posts = [e for e in coded if math.floor(e["time"] / hours) in training]
+    training = set(train_starts)
+    train_posts = [e for e in coded if event_origin[e["id"]] in training]
     if not train_posts:
         raise ValueError("Training windows have no labelled expressive events.")
-    targets_by_window = window_targets(coded, labels, hours)
+    targets_by_window = (window_targets(coded, labels, hours) if group_fit is None
+                         else {s: group_fit[s].target for s in all_starts})
     uid = {u: i for i, u in enumerate(sorted({e["user"] for e in train_posts}))}
     source = "https://github.com/"
     if name == "sinn":
@@ -267,7 +282,7 @@ def fit_neural_baseline(name, data, labels, train_starts, valid_starts, *, hours
                     "pretraining": "none" if unigo_checkpoint is None else "externally supplied checkpoint",
                     "history": "10 prefix bins, cumulative user means of training-only text estimates",
                     "source": source + "Lihaogx/UniGO/tree/11393c87fc49e7fbf3a9f2cbe9d009034b306cfd"}
-    predictor = NeuralPredictor(model, events, stances, hours, train_end, uid, metadata)
+    predictor = NeuralPredictor(model, events, stances, hours, train_end, uid, metadata, group_fit is not None)
     if unigo_checkpoint is not None:
         metadata["checkpoint_sha256"] = hashlib.sha256(Path(unigo_checkpoint).read_bytes()).hexdigest()
         metadata["target_dataset_fit"] = "none (direct transfer)"
@@ -282,16 +297,17 @@ def fit_neural_baseline(name, data, labels, train_starts, valid_starts, *, hours
         batches = []
         by_window = defaultdict(lambda: defaultdict(list))
         for e in train_posts:
-            by_window[math.floor(e["time"] / hours)][e["user"]].append(labels[e["id"]])
+            by_window[event_origin[e["id"]]][e["user"]].append(labels[e["id"]])
         for start in train_starts:
-            prefix = _prefix(events, stances, start, hours)
-            targets = by_window[round(start / hours)]
+            prefix = _prefix(events, stances, start, fit_hours[start], author_balanced=group_fit is not None)
+            targets = by_window[start]
             rows = [i for i, u in enumerate(prefix.users) if u in targets]
             individual_truth = [sum(targets[prefix.users[i]]) / len(targets[prefix.users[i]]) for i in rows]
             batches.append((prefix, targets_by_window[start], rows, torch.tensor(individual_truth).float()))
         metadata.update({
             "loss": "unit-scale topic MSE + 0.25 * optional returning-user MSE + assignment KL",
-            "topic_target": "equal-discussion mean over all scored expressions in next window",
+            "topic_target": ("equal authors within discussion, equal discussions" if group_fit is not None
+                             else "equal-discussion mean over all scored expressions in next window"),
             "returning_user_weight": 0.25,
             "training_windows": len(batches),
             "windows_with_returning_user_targets": sum(bool(rows) for _, _, rows, _ in batches),
@@ -323,7 +339,7 @@ def fit_neural_baseline(name, data, labels, train_starts, valid_starts, *, hours
                     loss = loss + 0.25 * F.mse_loss(values[rows] / 2, individual_truth / 2)
                 loss.backward()
                 optimizer.step()
-        error = sum(abs(predictor.predict(t) - targets_by_window[t]) for t in valid_starts) / len(valid_starts)
+        error = sum(abs(predictor.predict(t, fit_hours[t]) - targets_by_window[t]) for t in valid_starts) / len(valid_starts)
         if error < best_error:
             best_error, best = error, copy.deepcopy(model.state_dict())
             metadata["selected_epoch"] = epoch + 1

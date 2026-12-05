@@ -5,12 +5,14 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from statistics import fmean
 
 import torch
 
 from classical_baselines import CLASSICAL_GRIDS, predict_classical
-from evaluation import forecast_errors, load_dataset, load_labels, window_targets
+from evaluation import forecast_errors, load_dataset, load_labels, paired_metrics, window_targets
 from forecast_ablations import fit_moi_rows
+from group_windows import locate_windows
 from neural_baselines import fit_neural_baseline
 from stance_estimator import fit_text_stances
 from train import synthetic_series, text_inputs
@@ -63,62 +65,95 @@ def split_windows(events, labels, hours, observed_until=None):
     return targets, eligible[:n], eligible[n:n+v], eligible[n+v:]
 
 
-def paired_metrics(starts, values, targets):
-    if len(starts) != len(values):
-        raise ValueError("Forecast count does not match the shared evaluation windows.")
-    if not starts:
-        return {"windows": 0, "MAE": None, "RAE": None, "predictions": []}
-    truth = [targets[s] for s in starts]
-    return {**forecast_errors(truth, values), "predictions": [
-        {"start": s, "observed": y, "predicted": float(p)} for s, y, p in zip(starts, truth, values)]}
-
-
 def benchmark(data, labels, *, hours=6, epochs=8, seed=7, contacts=(), bert_dir=None,
-              unigo_checkpoint=None, observed_until=None, target_source="external_annotations"):
+              unigo_checkpoint=None, observed_until=None, target_source="external_annotations", group_split=None,
+              test_horizons=None):
     if epochs < 1:
         raise ValueError("Epochs must be positive.")
     events = data["events"]
-    targets, train, valid, test = split_windows(events, labels, hours, observed_until)
-    end = train[-1] + hours
-    # The models receive no annotations of the held-out period, even for later test origins.
+    if group_split is None:
+        targets, train, valid, test = split_windows(events, labels, hours, observed_until)
+        end = train[-1] + hours
+        valid_end = valid[-1] + hours
+        train_bins = {math.floor(start / hours) for start in train}
+        train_ids = {e["id"] for e in events if math.floor(e["time"] / hours) in train_bins}
+        group_fit, horizon_hours, topic_targets = None, {}, None
+    else:
+        train, valid, test = [[w.start for w in group_split[k]] for k in ("train", "validation", "test")]
+        group_fit = {w.start: w for k in ("train", "validation") for w in group_split[k]}
+        topic_targets = {t: w.target for t, w in group_fit.items()}
+        horizon_hours = {w.start: w.forecast_hours for rows in group_split.values() for w in rows}
+        targets = {**topic_targets, **{w.start: w.target for w in group_split["test"]}}
+        end, valid_end = group_fit[train[-1]].end, group_fit[valid[-1]].end
+        train_ids = locate_windows(events, {s: group_fit[s] for s in train})
+    # Only pre-holdout labels reach fitting and epoch/parameter selection.
     learn_labels = {e["id"]: labels[e["id"]] for e in events
-                    if e["time"] < valid[-1] + hours and e["id"] in labels}
+                    if e["time"] < valid_end and e["id"] in labels}
     dim, source, model_id, encode = text_inputs(data, bert_dir)
-    train_bins = {math.floor(start / hours) for start in train}
-    train_labels = {e["id"]: learn_labels[e["id"]] for e in events if e["id"] in learn_labels
-                    and math.floor(e["time"] / hours) in train_bins}
+    train_labels = {k: v for k, v in learn_labels.items() if k in train_ids}
     stances = fit_text_stances(data, train_labels, end, dim=dim, encode=encode)
+    # Forecast all complete scheduled test windows before applying the group eligibility
+    # filter. Only the forecast origin and the prefix-known duration proxy enter fitting.
+    origins = list(test_horizons) if test_horizons is not None else test
+    if test_horizons is not None:
+        horizon_hours.update(test_horizons)
+    positions = {s: i for i, s in enumerate(origins)}
+    scheduled_predictions = {}
+    def score_next(name, forecasts):
+        if len(forecasts) != len(origins):
+            raise ValueError("Missing scheduled forecast.")
+        if test_horizons is not None:
+            scheduled_predictions[name] = list(map(float, forecasts))
+        return paired_metrics(test, [forecasts[positions[s]] for s in test], targets)
+
     scores, details = {}, {}
     for name, options in CLASSICAL_GRIDS.items():
         def run(starts, params):
-            return [predict_classical(name, events, s, stances, params=params, seed=seed) for s in starts]
+            return [predict_classical(name, events, s, stances, params=params, seed=seed,
+                                      author_balanced=group_split is not None) for s in starts]
         selected = min(options, key=lambda opt: forecast_errors(
             [targets[s] for s in valid], run(valid, opt))["MAE"])
-        scores[name] = paired_metrics(test, run(test, selected), targets)
+        scores[name] = score_next(name, run(origins, selected))
         details[name] = {"selected": selected, "candidates": options}
     for name in ("sinn", "unigo"):
         predictor = fit_neural_baseline(name, data, learn_labels, train, valid, hours=hours,
                                        epochs=epochs, seed=seed, stances=stances,
-                                       unigo_checkpoint=unigo_checkpoint if name == "unigo" else None)
-        scores[name] = paired_metrics(test, [predictor.predict(s) for s in test], targets)
+                                       unigo_checkpoint=unigo_checkpoint if name == "unigo" else None,
+                                       group_fit=group_fit)
+        scores[name] = score_next(name, [predictor.predict(s, horizon_hours.get(s)) for s in origins])
         details[name] = predictor.metadata
     predictions, metadata = fit_moi_rows(
-        data, learn_labels, train, valid, test, hours=hours, epochs=epochs, seed=seed,
-        dim=dim, encode=encode, stances=stances, contacts=contacts, lrs=(0.05, 0.02, 0.01))
+        data, learn_labels, train, valid, origins, hours=hours, epochs=epochs, seed=seed,
+        dim=dim, encode=encode, stances=stances, contacts=contacts, lrs=(0.05, 0.02, 0.01),
+        topic_targets=topic_targets, horizon_hours=horizon_hours)
     for name in ("full", "user_only", "no_human", "fixed_network"):
-        scores[name] = paired_metrics(test, predictions[name], targets)
+        scores[name] = score_next(name, predictions[name])
+    if group_split is not None:
+        constant = fmean(targets[t] for t in train)
+        scores["training_mean"] = score_next("training_mean", [constant] * len(origins))
+        details["training_mean"] = {"train_windows": len(train), "constant": constant}
+    eligible = set(test)
     mask = [i for i, audit in enumerate(metadata["test_origin_audits"])
-            if audit["confirmed_contacts_used"] > 0]
-    subset = [test[i] for i in mask]
+            if origins[i] in eligible and audit["confirmed_contacts_used"] > 0]
+    subset = [origins[i] for i in mask]
     for key, row in (("full", "full_confirmed"), ("no_bot", "no_bot_confirmed")):
         scores[row] = paired_metrics(subset, [predictions[key][i] for i in mask], targets)
     details["moiguide"] = metadata
-    return {"platform": data["platform"], "target_source": target_source,
+    result = {"platform": data["platform"], "target_source": target_source,
             "embedding_source": source, "encoder": model_id or data.get("encoder_revision"),
-            "embedding_dim": dim, "window_hours": hours, "epochs": epochs, "seed": seed,
+            "embedding_dim": dim, "window_hours": hours if group_split is None else None, "epochs": epochs, "seed": seed,
             "observation_end": max(e["time"] for e in events) if observed_until is None else observed_until,
             "split": {"train": train, "validation": valid, "test": test}, "confirmed_subset": subset,
             "scored_events": len(labels), "model_settings": details, "rows": scores}
+    if test_horizons is not None:
+        result["scheduled_test_origins"] = origins
+        result["scheduled_forecasts"] = scheduled_predictions
+        confirmed = [i for i, v in enumerate(metadata["test_origin_audits"]) if v["confirmed_contacts_used"] > 0]
+        result["scheduled_contact_forecasts"] = {
+            "origins": [origins[i] for i in confirmed],
+            "full_confirmed": [predictions["full"][i] for i in confirmed],
+            "no_bot_confirmed": [predictions["no_bot"][i] for i in confirmed]}
+    return result
 
 
 def file_sha(path):
